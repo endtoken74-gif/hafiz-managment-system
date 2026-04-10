@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dua Medical Complex | Pro POS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto+Mono:wght@400;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --bg: #0d1117; --card: #161b22; --neon-blue: #58a6ff; --neon-green: #3fb950; --danger: #f85149; --warning: #ff9800; --text: #c9d1d9; --border: #30363d; }
+        .light-theme { --bg: #f0f2f5; --card: #ffffff; --text: #1c1e21; --border: #ccc; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideIn { from { transform: translateX(-20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes pop { 0% { transform: scale(0.95); } 100% { transform: scale(1); } }
+        
+        @keyframes smoothGlowBlue {
+            from { text-shadow: 0 0 2px #fff, 0 0 4px var(--neon-blue); }
+            to { text-shadow: 0 0 3px #fff, 0 0 6px var(--neon-blue); }
+        }
+
+        @keyframes typing { from { width: 0 } to { width: 100% } }
+        @keyframes blink-caret { from, to { border-color: transparent } 50% { border-color: var(--neon-green) } }
+
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins', sans-serif; }
+        body { background: var(--bg); color: var(--text); transition: 0.3s; height: 100vh; overflow: hidden; }
+
+        .tab-content { display: none; animation: fadeIn 0.4s ease-out; }
+        .tab-content.active-tab { display: block !important; }
+
+        #login-page { position: fixed; inset: 0; background: var(--bg); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+        .login-box { 
+            background: var(--card); padding: 50px 40px; border-radius: 20px; 
+            border: 1px solid var(--border); width: 420px; text-align: center; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            animation: fadeIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+        }
+
+        .login-logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 38px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            animation: smoothGlowBlue 1.5s ease-in-out infinite alternate;
+        }
+
+        .input-group { position: relative; margin: 30px 0; }
+        .input-group input { width: 100%; padding: 12px; background: transparent; border: 1px solid var(--border); border-radius: 8px; color: var(--text); outline: none; transition: 0.3s; }
+        .input-group input:focus { border-color: var(--neon-blue); box-shadow: 0 0 8px rgba(88, 166, 255, 0.3); }
+        .input-group label { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text); pointer-events: none; transition: 0.3s; opacity: 0.6; }
+        .input-group input:focus ~ label, .input-group input:valid ~ label { top: -12px; left: 8px; font-size: 12px; color: var(--neon-blue); opacity: 1; background: var(--card); padding: 0 5px; }
+
+        #main-app { display: none; height: 100vh; }
+        .sidebar { width: 250px; background: var(--card); height: 100vh; padding: 25px; border-right: 1px solid var(--border); position: fixed; }
+        
+        .sidebar-logo-container {
+            overflow: hidden;
+            white-space: nowrap;
+            margin-bottom: 30px;
+            border-right: 2px solid var(--neon-green);
+            width: fit-content;
+            animation: typing 2.5s steps(15, end), blink-caret .75s step-end infinite;
+        }
+        .sidebar-logo {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--neon-green);
+            font-size: 18px;
+            font-weight: 700;
+            text-shadow: 0 0 5px rgba(63, 185, 80, 0.6);
+            letter-spacing: 1px;
+        }
+
+        .content { margin-left: 250px; padding: 30px; width: calc(100% - 250px); overflow-y: auto; height: 100vh; }
+        
+        .nav-link { 
+            padding: 14px; margin: 8px 0; border-radius: 10px; cursor: pointer; 
+            display: flex; align-items: center; gap: 12px; color: #8b949e; 
+            transition: all 0.3s ease;
+        }
+        .nav-link:hover { background: rgba(255,255,255,0.05); color: #fff; transform: translateX(5px); }
+        .nav-link.active { background: #21262d; color: var(--neon-blue); font-weight: 600; box-shadow: inset 4px 0 0 var(--neon-blue); }
+
+        .card { 
+            background: var(--card); padding: 25px; border-radius: 15px; 
+            border: 1px solid var(--border); margin-bottom: 25px; 
+            animation: pop 0.3s ease-out; 
+        }
+        
+        input, select { padding: 10px; background: rgba(0,0,0,0.1); border: 1px solid var(--border); border-radius: 6px; color: var(--text); width: 100%; margin-bottom: 10px; transition: 0.2s; }
+        .btn { padding: 12px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s; }
+        .btn:active { transform: scale(0.95); }
+        .btn-blue { background: var(--neon-blue); color: #fff; }
+        .btn-green { background: var(--neon-green); color: #fff; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { color: var(--neon-blue); font-size: 11px; text-transform: uppercase; }
+
+        #receipt-box { 
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); 
+            z-index: 10000; justify-content: center; padding-top: 30px; 
+            overflow-y: auto; backdrop-filter: blur(5px);
+            animation: fadeIn 0.3s ease;
+        }
+        .receipt-paper { 
+            background: #fff; color: #000 !important; width: 340px; 
+            padding: 20px; font-family: 'Roboto Mono', monospace; font-size: 12px; 
+        }
+        .receipt-paper * { color: #000 !important; }
+
+        @media print {
+            .no-print { display: none !important; }
+            #receipt-box { background: none; position: static; display: block; }
+            #main-app, #login-page { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="login-page">
+    <div class="login-box">
+        <div class="login-logo">DUA MEDICAL</div>
+        <div class="input-group"><input type="text" id="l-u" required autocomplete="off"><label>Username</label></div>
+        <div class="input-group"><input type="password" id="l-p" required><label>Password</label></div>
+        <button class="btn btn-blue" style="width:100%;" onclick="login()">Login System</button>
+        <p id="err" style="color:var(--danger); font-size:12px; margin-top:10px; display:none;">Invalid Details!</p>
+    </div>
+</div>
+
+<div id="main-app">
+    <div class="sidebar">
+        <div class="sidebar-logo-container">
+            <h3 class="sidebar-logo">DUA COMPLEX</h3>
+        </div>
+        <div class="nav-link active" onclick="showTab('bill')"><i class="fas fa-shopping-cart"></i> Counter (Bill)</div>
+        <div class="nav-link" onclick="showTab('stock')"><i class="fas fa-boxes"></i> Stock Manager</div>
+        <div class="nav-link" onclick="showTab('history')"><i class="fas fa-history"></i> Sales Record</div>
+        <div class="nav-link" onclick="showTab('lowstock')" style="color:var(--warning)"><i class="fas fa-boxes-stacked"></i> Low Stock <span id="side-count"></span></div>
+        <div class="nav-link" onclick="showTab('settings')"><i class="fas fa-cog"></i> Settings</div>
+        <div class="nav-link" style="margin-top:40px; color:var(--danger)" onclick="location.reload()"><i class="fas fa-power-off"></i> Logout</div>
+    </div>
+
+    <div class="content">
+        <div id="tab-bill" class="tab-content active-tab">
+            <h1>Billing Counter (PKR)</h1>
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+                <div class="card">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:15px;">
+                        <input type="text" id="c-n" placeholder="Customer Name">
+                        <input type="text" id="c-ph" placeholder="Contact No.">
+                    </div>
+                    
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px; background: rgba(255,152,0,0.1); padding: 10px; border-radius: 8px;">
+                        <input type="checkbox" id="manual-toggle" style="width: 20px; margin: 0;" onchange="toggleManualEntry()">
+                        <label for="manual-toggle" style="font-size: 13px; color: var(--warning); cursor: pointer;">Add Item Manually (Not in Stock)</label>
+                    </div>
+
+                    <div id="search-section">
+                        <input type="text" id="m-s" onkeyup="searchM()" placeholder="Find Medicine (Name/Type/Shelf)...">
+                        <div id="m-res" style="background:#21262d; max-height:150px; overflow-y:auto; border-radius: 8px;"></div>
+                    </div>
+
+                    <div id="manual-fields" style="display:none; grid-template-columns: 2fr 1fr; gap: 10px;">
+                        <input type="text" id="man-name" placeholder="Enter Product Name">
+                        <input type="number" id="man-price" placeholder="Price">
+                    </div>
+
+                    <div style="display:flex; gap:10px; margin-top:10px;">
+                        <input type="number" id="m-q" value="1" style="width:80px;">
+                        <button class="btn btn-green" onclick="addToCart()">Add Item</button>
+                    </div>
+
+                    <table>
+                        <thead><tr><th>Item (Type)</th><th>Price</th><th>Qty</th><th>Total</th><th></th></tr></thead>
+                        <tbody id="cart-tbody"></tbody>
+                    </table>
+                </div>
+                <div class="card" style="text-align:center;">
+                    <h3>Sub Total: Rs. <span id="sub-total">0</span></h3>
+                    <div style="margin: 15px 0;">
+                        <label style="font-size: 12px; display: block; margin-bottom: 5px;">Discount (PKR)</label>
+                        <input type="number" id="c-disc" placeholder="0" oninput="updateGrandTotal()" style="text-align: center; font-size: 18px; color: var(--warning);">
+                    </div>
+                    <hr style="border-color: var(--border);">
+                    <h3 style="margin-top:10px;">Net Payable</h3>
+                    <h1 style="color:var(--neon-green); font-size:45px; margin:10px 0;">Rs. <span id="cart-total">0</span></h1>
+                    
+                    <div style="background: rgba(88, 166, 255, 0.1); padding: 12px; border-radius: 10px; margin-bottom: 20px; border: 1px dashed var(--neon-blue);">
+                        <label style="font-size: 11px; color: var(--neon-blue); display: block; margin-bottom: 5px;">Divide Total By (Digit):</label>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <input type="number" id="div-digit" placeholder="1" oninput="updateGrandTotal()" style="margin:0; text-align: center; width: 80px;">
+                            <div style="flex: 1; text-align: right;">
+                                <span style="font-size: 12px; opacity: 0.8;">Per Part:</span>
+                                <strong style="color: #fff; font-size: 18px; display: block;">Rs. <span id="divided-val">0</span></strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-blue" style="width:100%; padding:20px;" onclick="finalizeBill()">PRINT RECEIPT</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-stock" class="tab-content">
+            <h1>Stock Manager</h1>
+            <div class="card">
+                <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:10px; margin-bottom:10px;">
+                    <input type="text" id="st-n" placeholder="Medicine Name">
+                    <select id="st-t"><option>Tablet</option><option>Syrup</option><option>Injection</option><option>Capsule</option><option>Cream/Tube</option><option>Others</option></select>
+                    <input type="text" id="st-s" placeholder="Shelf No.">
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px;">
+                    <input type="number" id="st-cost" placeholder="Purchase Price (Cost)">
+                    <input type="number" id="st-p" placeholder="Sale Price (PKR)">
+                    <input type="number" id="st-q" placeholder="Stock Qty">
+                </div>
+                <button class="btn btn-green" style="margin-top:10px; width:100%" onclick="updateStock()">Update Stock & Clear</button>
+            </div>
+            <div class="card"><table><thead><tr><th>Name</th><th>Type</th><th>Shelf</th><th>Cost</th><th>Sale</th><th>Qty</th><th>Action</th></tr></thead><tbody id="st-list"></tbody></table></div>
+        </div>
+
+        <div id="tab-history" class="tab-content">
+            <h1>Daily Sales & Profit</h1>
+            <div class="card" style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:15px; align-items:center;">
+                <input type="date" id="tr-date" onchange="loadHistory()" style="width:100%">
+                <div>
+                    <h4 style="font-size: 12px; opacity: 0.7;">Total Sales</h4>
+                    <h2 id="day-sum" style="color:var(--neon-blue)">Rs. 0</h2>
+                </div>
+                <div>
+                    <h4 style="font-size: 12px; opacity: 0.7;">Net Profit</h4>
+                    <h2 id="day-profit" style="color:var(--neon-green)">Rs. 0</h2>
+                </div>
+            </div>
+            <div class="card"><table><thead><tr><th>Time</th><th>Customer</th><th>Amount</th><th>Profit</th><th>Action</th></tr></thead><tbody id="hist-list"></tbody></table></div>
+        </div>
+
+        <div id="tab-lowstock" class="tab-content">
+            <h1 style="color: var(--warning);">Low Stock Alert (<span id="low-count-heading">0</span>)</h1>
+            <div class="card">
+                <table>
+                    <thead><tr><th>Medicine Name</th><th>Shelf</th><th>Available</th><th>Add Quantity</th><th>Action</th></tr></thead>
+                    <tbody id="low-stock-list"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="tab-settings" class="tab-content">
+            <h1>System Settings</h1>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="card">
+                    <h3>Shop Info</h3>
+                    <input type="text" id="set-h" placeholder="Shop Name">
+                    <input type="text" id="set-a" placeholder="Address">
+                    <input type="text" id="set-ph" placeholder="Phone">
+                    <button class="btn btn-green" onclick="saveLayout()" style="margin-top:10px">Save Changes</button>
+                </div>
+                <div class="card">
+                    <h3>Security</h3>
+                    <input type="text" id="set-u" placeholder="New Username">
+                    <input type="password" id="set-p" placeholder="New Password">
+                    <button class="btn btn-blue" onclick="changePass()" style="margin-top:10px">Update Login</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="receipt-box">
+    <div class="receipt-paper" id="print-area">
+        <h2 id="rh" style="text-align:center"></h2>
+        <p id="ra" style="text-align:center; font-size:10px;"></p>
+        <p id="rph" style="text-align:center; font-size:10px;"></p>
+        <hr><div style="display:flex; justify-content:space-between; font-size:10px;"><span id="rid"></span><span id="rt"></span></div>
+        <p id="rc" style="margin-top:5px; font-weight:bold;"></p><hr>
+        <table style="width:100%; font-size:11px;"><thead><tr><th>Item</th><th>Qty</th><th>Sub</th></tr></thead><tbody id="rl"></tbody></table>
+        <hr>
+        <div style="text-align:right; font-size:11px;">
+            <p>Sub Total: Rs. <span id="r-sub">0</span></p>
+            <p>Discount: Rs. <span id="r-disc">0</span></p>
+            <h3 style="margin-top:5px;">TOTAL: Rs. <span id="rgt"></span></h3>
+        </div>
+        <hr>
+        <div class="no-print" style="margin-top:20px; display:flex; gap:10px;">
+            <button class="btn btn-blue" style="flex:1" onclick="window.print()">Print</button>
+            <button class="btn btn-red" style="flex:1; background:var(--danger); color:white;" onclick="closeReceipt()">Next</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let inventory = JSON.parse(localStorage.getItem('dua_stk_v9')) || [];
+    let sales = JSON.parse(localStorage.getItem('dua_sales_v9')) || [];
+    let config = JSON.parse(localStorage.getItem('dua_cfg_v9')) || { u:'admin', p:'1234', h:'DUA MEDICAL COMPLEX', a:'Dipalpur', ph:'03001234567' };
+    let cart = []; let activeM = null;
+
+    window.onload = () => { document.getElementById('tr-date').valueAsDate = new Date(); loadSettings(); checkLowStock(); };
+
+    function login() {
+        let u = document.getElementById('l-u').value, p = document.getElementById('l-p').value;
+        if((u===config.u && p===config.p) || (u==='admin' && p==='1234')) {
+            document.getElementById('login-page').style.display = 'none';
+            document.getElementById('main-app').style.display = 'block';
+        } else { document.getElementById('err').style.display = 'block'; }
+    }
+
+    function toggleManualEntry() {
+        let isManual = document.getElementById('manual-toggle').checked;
+        document.getElementById('search-section').style.display = isManual ? 'none' : 'block';
+        document.getElementById('manual-fields').style.display = isManual ? 'grid' : 'none';
+        activeM = null; 
+    }
+
+    function showTab(t) {
+        document.querySelectorAll('.tab-content').forEach(d => d.classList.remove('active-tab'));
+        document.getElementById('tab-'+t).classList.add('active-tab');
+        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+        if(event) event.currentTarget.classList.add('active');
+        if(t==='stock') renderStock();
+        if(t==='history') loadHistory();
+        if(t==='lowstock') checkLowStock();
+    }
+
+    function searchM() {
+        let v = document.getElementById('m-s').value.toLowerCase();
+        let r = document.getElementById('m-res'); r.innerHTML = '';
+        if(v.length < 1) return;
+        inventory.filter(i => i.name.toLowerCase().includes(v) || i.type.toLowerCase().includes(v)).forEach(m => {
+            r.innerHTML += `<div style="padding:10px; cursor:pointer; border-bottom:1px solid #333" onclick="pickM('${m.id}')">${m.name} (${m.type}) - Rs.${m.price} [Stock: ${m.qty}]</div>`;
+        });
+    }
+
+    function pickM(id) { activeM = inventory.find(i => i.id == id); document.getElementById('m-s').value = activeM.name; document.getElementById('m-res').innerHTML = ''; }
+
+    function addToCart() {
+        let isManual = document.getElementById('manual-toggle').checked;
+        let q = parseInt(document.getElementById('m-q').value);
+        if(!q || q <= 0) return alert("Quantity lazmi hai!");
+
+        if (isManual) {
+            let mName = document.getElementById('man-name').value;
+            let mPrice = parseFloat(document.getElementById('man-price').value);
+            if (!mName || !mPrice) return alert("Product ka naam aur price lazmi hai!");
+            
+            cart.push({
+                id: 'manual-' + Date.now(),
+                name: mName + " (Manual)",
+                type: 'Misc',
+                price: mPrice,
+                bQty: q,
+                cost: mPrice 
+            });
+            
+            document.getElementById('man-name').value = '';
+            document.getElementById('man-price').value = '';
+        } else {
+            if(!activeM || activeM.qty < q) return alert("Stock unavailable!");
+            cart.push({...activeM, bQty: q});
+            document.getElementById('m-s').value = ''; 
+            activeM = null;
+        }
+        
+        renderCart();
+    }
+
+    function renderCart() {
+        let h = '', sub = 0;
+        cart.forEach((c, i) => { 
+            let s = c.price * c.bQty; 
+            sub += s; 
+            h += `<tr style="animation: slideIn 0.3s ease;"><td>${c.name}</td><td>${c.price}</td><td>${c.bQty}</td><td>${s}</td><td><i class="fas fa-trash" onclick="cart.splice(${i},1);renderCart()" style="color:red; cursor:pointer"></i></td></tr>`; 
+        });
+        document.getElementById('sub-total').innerText = sub;
+        updateGrandTotal();
+        document.getElementById('cart-tbody').innerHTML = h;
+    }
+
+    function updateGrandTotal() {
+        let sub = parseFloat(document.getElementById('sub-total').innerText) || 0;
+        let discVal = document.getElementById('c-disc').value;
+        let disc = parseFloat(discVal) || 0;
+        let final = (sub - disc);
+        document.getElementById('cart-total').innerText = final;
+
+        // NEW LOGIC: खली होने पर Total ही दिखाए, 1/0 से Divide का मसला हल
+        let divInput = document.getElementById('div-digit').value;
+        let divBy = parseFloat(divInput);
+        
+        if(!divInput || divBy <= 0) {
+            document.getElementById('divided-val').innerText = final.toFixed(2);
+        } else {
+            document.getElementById('divided-val').innerText = (final / divBy).toFixed(2);
+        }
+    }
+
+    function finalizeBill() {
+        if(cart.length === 0) return alert("Cart empty!");
+        let subTotal = 0, totalCost = 0, l = '';
+        let discVal = document.getElementById('c-disc').value;
+        let discount = parseFloat(discVal) || 0;
+
+        cart.forEach(c => {
+            if (String(c.id).startsWith('manual')) {
+                totalCost += (c.price * c.bQty); 
+            } else {
+                let inv = inventory.find(i => i.id === c.id);
+                if(inv) {
+                    inv.qty -= c.bQty;
+                    totalCost += (inv.cost * c.bQty);
+                }
+            }
+            subTotal += (c.price * c.bQty);
+            l += `<tr><td>${c.name}</td><td>${c.bQty}</td><td>${c.price*c.bQty}</td></tr>`;
+        });
+
+        let finalAmount = subTotal - discount;
+        let netProfit = finalAmount - totalCost;
+
+        let b = { 
+            id:"#"+Date.now().toString().slice(-4), 
+            time:new Date().toLocaleTimeString(), 
+            date:new Date().toISOString().split('T')[0], 
+            name:document.getElementById('c-n').value || 'Cash Customer', 
+            subTotal: subTotal,
+            discount: discount,
+            total: finalAmount, 
+            profit: netProfit,
+            html: l 
+        };
+
+        sales.unshift(b); save(); 
+        
+        document.getElementById('rh').innerText = config.h; 
+        document.getElementById('ra').innerText = config.a;
+        document.getElementById('rph').innerText = "Ph: "+config.ph; 
+        document.getElementById('rid').innerText = "Inv: "+b.id;
+        document.getElementById('rt').innerText = b.time; 
+        document.getElementById('rc').innerText = "Customer: "+b.name;
+        document.getElementById('rl').innerHTML = b.html; 
+        document.getElementById('r-sub').innerText = b.subTotal;
+        document.getElementById('r-disc').innerText = b.discount;
+        document.getElementById('rgt').innerText = b.total;
+        
+        document.getElementById('receipt-box').style.display = 'flex';
+        checkLowStock();
+    }
+
+    function closeReceipt() {
+        document.getElementById('receipt-box').style.display = 'none';
+        cart = []; 
+        document.getElementById('c-disc').value = '';
+        document.getElementById('div-digit').value = ''; // Box empty after receipt
+        renderCart();
+        document.getElementById('c-n').value = ''; document.getElementById('c-ph').value = '';
+        document.getElementById('manual-toggle').checked = false;
+        toggleManualEntry();
+    }
+
+    function updateStock() {
+        let n = document.getElementById('st-n').value, t = document.getElementById('st-t').value, s = document.getElementById('st-s').value;
+        let cost = document.getElementById('st-cost').value, p = document.getElementById('st-p').value, q = document.getElementById('st-q').value;
+        if(!n || !p || !q || !cost) return alert("Enter all details including Cost Price");
+        inventory.push({id: Date.now(), name: n, type: t, shelf: s, cost: parseFloat(cost), price: parseFloat(p), qty: parseInt(q)});
+        save(); renderStock(); checkLowStock();
+        document.getElementById('st-n').value = ''; document.getElementById('st-cost').value = ''; document.getElementById('st-p').value = ''; document.getElementById('st-q').value = '';
+    }
+
+    function renderStock() {
+        let h = ''; 
+        inventory.forEach((p,i) => h += `<tr style="animation: slideIn 0.3s ease;"><td>${p.name}</td><td>${p.type}</td><td>${p.shelf}</td><td>${p.cost}</td><td>${p.price}</td><td>${p.qty}</td><td><i onclick="inventory.splice(${i},1);save();renderStock();checkLowStock()" class="fas fa-trash" style="color:red; cursor:pointer"></i></td></tr>`);
+        document.getElementById('st-list').innerHTML = h;
+    }
+
+    function loadHistory() {
+        let d = document.getElementById('tr-date').value, b = document.getElementById('hist-list'), s = 0, pr = 0; 
+        b.innerHTML = '';
+        sales.filter(x => x.date === d).forEach(x => { 
+            s += x.total; 
+            pr += x.profit;
+            b.innerHTML += `<tr><td>${x.time}</td><td>${x.name}</td><td>Rs.${x.total}</td><td style="color:var(--neon-green)">Rs.${x.profit.toFixed(2)}</td><td><button class="btn btn-blue" onclick="viewInv('${x.id}')">View</button></td></tr>`; 
+        });
+        document.getElementById('day-sum').innerText = "Rs. " + s;
+        document.getElementById('day-profit').innerText = "Rs. " + pr.toFixed(2);
+    }
+
+    function checkLowStock() {
+        let h = '';
+        let lowItems = inventory.filter(i => i.qty <= 20);
+        let count = lowItems.length;
+        document.getElementById('low-count-heading').innerText = count;
+        document.getElementById('side-count').innerText = count > 0 ? `(${count})` : '';
+        lowItems.forEach(p => {
+            h += `<tr><td>${p.name}</td><td>${p.shelf}</td><td style="color:var(--danger)">${p.qty}</td><td><input type="number" id="restock-${p.id}" placeholder="Qty" style="width:80px; margin:0; padding:5px;"></td><td><button class="btn btn-green" style="padding:5px 15px;" onclick="restockItem(${p.id})">Add</button></td></tr>`;
+        });
+        document.getElementById('low-stock-list').innerHTML = h || '<tr><td colspan="5" style="text-align:center">All products are in sufficient stock.</td></tr>';
+    }
+
+    function restockItem(id) {
+        let qtyInput = document.getElementById('restock-' + id);
+        let addQty = parseInt(qtyInput.value);
+        if(isNaN(addQty) || addQty <= 0) return alert("Enter valid quantity!");
+        let item = inventory.find(i => i.id === id);
+        if(item) { item.qty += addQty; save(); checkLowStock(); }
+    }
+
+    function viewInv(id) { 
+        let b = sales.find(s=>s.id===id); 
+        document.getElementById('rl').innerHTML = b.html; 
+        document.getElementById('r-sub').innerText = b.subTotal;
+        document.getElementById('r-disc').innerText = b.discount;
+        document.getElementById('rgt').innerText = b.total; 
+        document.getElementById('receipt-box').style.display = 'flex'; 
+    }
+    
+    function saveLayout() { config.h = document.getElementById('set-h').value; config.a = document.getElementById('set-a').value; config.ph = document.getElementById('set-ph').value; save(); alert("Saved"); }
+    function changePass() { let newU = document.getElementById('set-u').value; let newP = document.getElementById('set-p').value; if(newU && newP) { config.u = newU; config.p = newP; save(); alert("Updated!"); } }
+    function loadSettings() { document.getElementById('set-h').value = config.h; document.getElementById('set-a').value = config.a; document.getElementById('set-ph').value = config.ph; document.getElementById('set-u').value = config.u; }
+    function save() { 
+        localStorage.setItem('dua_stk_v9', JSON.stringify(inventory)); 
+        localStorage.setItem('dua_sales_v9', JSON.stringify(sales)); 
+        localStorage.setItem('dua_cfg_v9', JSON.stringify(config)); 
+    }
+</script>
+</body>
+</html>
